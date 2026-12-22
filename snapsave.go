@@ -16,7 +16,7 @@ const defaultUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/
 var (
 	fastdlSearchURL  = "https://fastdl.to/api/ajaxSearch"
 	savefSearchURL   = "https://savef.app/api/ajaxSearch"
-	tiktokAPIURL     = "https://ttdownloader.tools/api/downloader.php"
+	tiktokAPIURL     = "https://tiktokdownloaderr.id/api/downloader.php"
 	twitterHomeURL   = "https://twitterdownloader.snapsave.app/"
 	twitterActionURL = "https://twitterdownloader.snapsave.app/action.php"
 )
