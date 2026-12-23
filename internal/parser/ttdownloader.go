@@ -20,7 +20,7 @@ func ParseTikTokAPI(body string) (*Result, error) {
 	}
 	if !r.Success {
 		if r.Message != "" {
-			return nil, errors.New(r.Message)
+			return nil, &ServiceError{Message: r.Message}
 		}
 		return nil, errors.New("parser: tiktok request failed")
 	}

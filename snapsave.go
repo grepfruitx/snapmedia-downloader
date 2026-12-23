@@ -3,6 +3,7 @@ package snapsave
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/url"
 	"time"
 
@@ -85,22 +86,39 @@ func DownloadWithContext(ctx context.Context, rawURL string, opts *Options) *Res
 
 	form := url.Values{"url": {urlmatch.Normalize(rawURL)}}
 
-	var data *Data
-	var err error
-	switch {
-	case urlmatch.TikTok.MatchString(rawURL):
-		data, err = downloadTikTokWithContext(ctx, form, o)
-	case urlmatch.Twitter.MatchString(rawURL):
-		data, err = downloadTwitterWithContext(ctx, form, o)
-	case urlmatch.Instagram.MatchString(rawURL):
-		data, err = downloadAjaxSearchWithContext(ctx, fastdlSearchURL, form.Get("url"), parser.ParseFastDL, o)
-	default:
-		data, err = downloadAjaxSearchWithContext(ctx, savefSearchURL, form.Get("url"), parser.ParseSaveF, o)
-	}
+	data, err := retryServiceErrors(ctx, o, func() (*Data, error) {
+		switch {
+		case urlmatch.TikTok.MatchString(rawURL):
+			return downloadTikTokWithContext(ctx, form, o)
+		case urlmatch.Twitter.MatchString(rawURL):
+			return downloadTwitterWithContext(ctx, form, o)
+		case urlmatch.Instagram.MatchString(rawURL):
+			return downloadAjaxSearchWithContext(ctx, fastdlSearchURL, form.Get("url"), parser.ParseFastDL, o)
+		default:
+			return downloadAjaxSearchWithContext(ctx, savefSearchURL, form.Get("url"), parser.ParseSaveF, o)
+		}
+	})
 	if err != nil {
-		return &Response{Success: false, Message: err.Error()}
+		var serviceErr *parser.ServiceError
+		private := errors.As(err, &serviceErr) && serviceErr.Private()
+		return &Response{Success: false, Message: err.Error(), Private: private}
 	}
 	return &Response{Success: true, Data: data}
+}
+
+func retryServiceErrors(ctx context.Context, o Options, fetch func() (*Data, error)) (*Data, error) {
+	for attempt := 1; ; attempt++ {
+		data, err := fetch()
+		var serviceErr *parser.ServiceError
+		if err == nil || attempt >= o.Retry || !errors.As(err, &serviceErr) {
+			return data, err
+		}
+		select {
+		case <-ctx.Done():
+			return nil, err
+		case <-time.After(o.RetryDelay):
+		}
+	}
 }
 
 // downloadAjaxSearchWithContext queries an /api/ajaxSearch endpoint

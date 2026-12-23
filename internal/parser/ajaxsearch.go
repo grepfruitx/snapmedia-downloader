@@ -26,7 +26,7 @@ func ParseAjaxSearch(body string) (string, error) {
 		return "", fmt.Errorf("parser: ajaxSearch: %w", err)
 	}
 	if r.Mess != "" {
-		return "", errors.New(htmlText(r.Mess))
+		return "", &ServiceError{Message: htmlText(r.Mess)}
 	}
 	if r.Status != "ok" {
 		return "", fmt.Errorf("parser: ajaxSearch: unexpected status %q", r.Status)

@@ -27,6 +27,7 @@ type Data struct {
 type Response struct {
 	Success bool   `json:"success"`
 	Message string `json:"message,omitempty"`
+	Private bool   `json:"private,omitempty"`
 	Data    *Data  `json:"data,omitempty"`
 }
 
