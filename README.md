@@ -88,7 +88,7 @@ snapmedia-downloader/
 |---|---|
 | Instagram (posts, reels, carousels, stories) | `fastdl.to` |
 | Facebook | `savef.app` |
-| TikTok | `tiktokdownloaderr.id` |
+| TikTok | `tiktokdownloaderr.id`, then `tikwm.com` (photo slideshows, fallback) |
 | Twitter (X) | `twitterdownloader.snapsave.app` |
 
 ## Known limitations

@@ -17,6 +17,9 @@ func TestFacebook(t *testing.T) {
 		"https://www.facebook.com/Page_Name/videos/1234567890123456",
 		"https://www.facebook.com/Page_Name/posts/1234567890123456",
 		"https://fb.watch/abCDefghI9",
+		"https://fb.watch/LG0xpTB_q4/",
+		"https://fb.watch/v/7RqX7pHNM/",
+		"https://fb.watch/JfFVEiMJvx/?mibextid=wwXIfr&fs=e",
 		"https://www.facebook.com/share/v/ab0cdEfGHIJKMnlO/",
 		"https://www.facebook.com/share/r/ab0cdEfGHIJKMnlO/",
 	}
@@ -42,6 +45,7 @@ func TestInstagram(t *testing.T) {
 		"https://www.instagram.com/stories/user_name/",
 		"https://www.instagram.com/stories/user_name/1234567890123456",
 		"https://www.instagram.com/stories/user_name/1234567890123456/",
+		"https://www.instagram.com/s/aGlnaGxpZ2h0OjE3?story_media_id=1&igsh=a",
 		"https://instagram.com/user_name/p/CcDeFg9hiJK",
 		"https://www.instagram.com/user_name/reel/1234567890123456/",
 	}

@@ -18,6 +18,7 @@ var (
 	fastdlSearchURL  = "https://fastdl.to/api/ajaxSearch"
 	savefSearchURL   = "https://savef.app/api/ajaxSearch"
 	tiktokAPIURL     = "https://tiktokdownloaderr.id/api/downloader.php"
+	tikwmAPIURL      = "https://www.tikwm.com/api/"
 	twitterHomeURL   = "https://twitterdownloader.snapsave.app/"
 	twitterActionURL = "https://twitterdownloader.snapsave.app/action.php"
 )
@@ -162,9 +163,20 @@ func downloadTikTok(form url.Values, o Options) (*Data, error) {
 }
 
 func downloadTikTokWithContext(ctx context.Context, form url.Values, o Options) (*Data, error) {
+	data, err := fetchTikTok(ctx, tiktokAPIURL, form, parser.ParseTikTokAPI, o)
+	if err == nil {
+		return data, nil
+	}
+	if data, fallbackErr := fetchTikTok(ctx, tikwmAPIURL, form, parser.ParseTikWM, o); fallbackErr == nil {
+		return data, nil
+	}
+	return nil, err
+}
+
+func fetchTikTok(ctx context.Context, apiURL string, form url.Values, parse func(string) (*parser.Result, error), o Options) (*Data, error) {
 	body, err := httpclient.DoWithContext(httpclient.Request{
 		Method:  "POST",
-		URL:     tiktokAPIURL,
+		URL:     apiURL,
 		Headers: map[string]string{"content-type": "application/x-www-form-urlencoded"},
 		Body:    form.Encode(),
 	}, toClientOpts(o), ctx)
@@ -172,7 +184,7 @@ func downloadTikTokWithContext(ctx context.Context, form url.Values, o Options) 
 		return nil, err
 	}
 
-	result, err := parser.ParseTikTokAPI(body)
+	result, err := parse(body)
 	if err != nil {
 		return nil, err
 	}

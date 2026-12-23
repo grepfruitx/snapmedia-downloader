@@ -42,9 +42,9 @@ func TestDownloadTikTokAPIError(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	orig := tiktokAPIURL
-	tiktokAPIURL = srv.URL
-	defer func() { tiktokAPIURL = orig }()
+	orig, origFallback := tiktokAPIURL, tikwmAPIURL
+	tiktokAPIURL, tikwmAPIURL = srv.URL, srv.URL
+	defer func() { tiktokAPIURL, tikwmAPIURL = orig, origFallback }()
 
 	resp := Download("https://www.tiktok.com/@user_name/video/1234567890123456789", &Options{Retry: 1})
 	if resp.Success || resp.Message != "Video not found" {
@@ -61,9 +61,9 @@ func TestDownloadTikTokSuccess(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	orig := tiktokAPIURL
-	tiktokAPIURL = srv.URL
-	defer func() { tiktokAPIURL = orig }()
+	orig, origFallback := tiktokAPIURL, tikwmAPIURL
+	tiktokAPIURL, tikwmAPIURL = srv.URL, srv.URL
+	defer func() { tiktokAPIURL, tikwmAPIURL = orig, origFallback }()
 
 	resp := Download("https://www.tiktok.com/@user_name/video/1234567890123456789", &Options{Retry: 1})
 	if !resp.Success {
