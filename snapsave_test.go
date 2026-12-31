@@ -169,9 +169,9 @@ func TestDownloadInstagramFastDL(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	orig := fastdlSearchURL
-	fastdlSearchURL = srv.URL
-	defer func() { fastdlSearchURL = orig }()
+	orig := instagramSearchURL
+	instagramSearchURL = srv.URL
+	defer func() { instagramSearchURL = orig }()
 
 	resp := Download("https://www.instagram.com/p/Defd2kYAYK6/?img_index=2&exln=Znp3", &Options{Retry: 1})
 	if !resp.Success || len(resp.Data.Media) != 1 || resp.Data.Media[0].Type != MediaImage {
@@ -185,9 +185,9 @@ func TestDownloadInstagramFastDLMess(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	orig := fastdlSearchURL
-	fastdlSearchURL = srv.URL
-	defer func() { fastdlSearchURL = orig }()
+	orig := instagramSearchURL
+	instagramSearchURL = srv.URL
+	defer func() { instagramSearchURL = orig }()
 
 	resp := Download("https://www.instagram.com/reel/C51YHfWJwHK/", &Options{Retry: 1})
 	if resp.Success || resp.Message != "Error: Video is private." {

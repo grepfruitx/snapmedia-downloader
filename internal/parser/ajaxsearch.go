@@ -10,7 +10,7 @@ import (
 )
 
 // ajaxSearchResponse is the JSON envelope returned by the /api/ajaxSearch
-// endpoint shared by fastdl.to (Instagram) and savef.app (Facebook).
+// endpoint shared by saveinsta.to (Instagram) and savef.app (Facebook).
 type ajaxSearchResponse struct {
 	Status string `json:"status"`
 	Mess   string `json:"mess"`
@@ -37,7 +37,7 @@ func ParseAjaxSearch(body string) (string, error) {
 	return r.Data, nil
 }
 
-// ParseFastDL parses fastdl.to result HTML. Each div.download-items is one
+// ParseFastDL parses saveinsta.to result HTML. Each div.download-items is one
 // post/carousel/story item; video items also carry a "Download Thumbnail"
 // button (div.dl-thumb) that must be skipped.
 func ParseFastDL(html string) (*Result, error) {

@@ -22,9 +22,9 @@ func fakeFastDL(t *testing.T, bodies ...string) *int {
 		_, _ = w.Write([]byte(body))
 	}))
 	t.Cleanup(srv.Close)
-	orig := fastdlSearchURL
-	fastdlSearchURL = srv.URL
-	t.Cleanup(func() { fastdlSearchURL = orig })
+	orig := instagramSearchURL
+	instagramSearchURL = srv.URL
+	t.Cleanup(func() { instagramSearchURL = orig })
 	return &hits
 }
 
