@@ -91,6 +91,8 @@ snapmedia-downloader/
 | TikTok | `tiktokdownloaderr.id`, then `tikwm.com` (photo slideshows, fallback) |
 | Twitter (X) | `twitterdownloader.snapsave.app` |
 
+`DownloadDirect` uses none of these services. It reads Instagram posts and reels, Threads posts and Facebook videos from the JSON inside the platform's own page (the approach of [media-scraper](https://github.com/ahmedrangel/media-scraper), MIT). Stories and posts that need a login still go through `Download`.
+
 ## Known limitations
 
 These are third-party scraping services with no stability guarantees; endpoints may break or add anti-scraping measures whenever the target sites change. `snaptik.app` (the original TikTok backend) was dropped after it added a client-side bot-detection challenge (`POST /api/token` issues an encrypted puzzle that must be solved and echoed back as an `X-Verify` header) — this port does not attempt to work around active bot-detection, so TikTok now goes through `tiktokdownloaderr.id` instead, which has no such gate at the time of writing.
