@@ -22,40 +22,6 @@ func TestParseAjaxSearchBadJSON(t *testing.T) {
 	}
 }
 
-func TestParseFastDL(t *testing.T) {
-	html := `<ul class="download-box">
-<li><div class="download-items">
-  <div class="download-items__thumb"><img src="https://i.snapcdn.app/photo?token=img1"></div>
-  <div class="photo-option"><select><option value="https://dl.snapcdn.app/saveinsta?token=full1">3024x4032</option></select></div>
-  <div class="download-items__btn"><a href="https://dl.snapcdn.app/saveinsta?token=full1" title="Download Image"><span><span>Download Image</span></span></a></div>
-</div></li>
-<li><div class="download-items">
-  <div class="download-items__thumb"><img class="lazy" src="/imgs/loader.gif" data-src="https://i.snapcdn.app/photo?token=thumb2"></div>
-  <div class="download-items__btn dl-thumb"><a href="https://dl.snapcdn.app/saveinsta?token=thumbdl2" title="Download Thumbnail"><span>Download Thumbnail</span></a></div>
-  <div class="download-items__btn"><a href="https://dl.snapcdn.app/saveinsta?token=video2" title="Download Video"><span>Download Video</span></a></div>
-</div></li>
-</ul>`
-	r, err := ParseFastDL(html)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(r.Media) != 2 {
-		t.Fatalf("expected 2 media, got %+v", r.Media)
-	}
-	if m := r.Media[0]; m.Type != "image" || m.URL != "https://dl.snapcdn.app/saveinsta?token=full1" {
-		t.Errorf("image: %+v", m)
-	}
-	if m := r.Media[1]; m.Type != "video" || m.URL != "https://dl.snapcdn.app/saveinsta?token=video2" || m.Thumbnail != "https://i.snapcdn.app/photo?token=thumb2" {
-		t.Errorf("video: %+v", m)
-	}
-}
-
-func TestParseFastDLBlank(t *testing.T) {
-	if _, err := ParseFastDL(`<ul class="download-box"></ul>`); err == nil {
-		t.Fatal("expected error")
-	}
-}
-
 func TestParseSaveF(t *testing.T) {
 	html := `<div class="detail"><div class="thumbnail"><div class="image-fb"><img src="https://scontent.fbcdn.net/thumb.jpg"></div></div></div>
 <table class="table is-fullwidth"><tbody>

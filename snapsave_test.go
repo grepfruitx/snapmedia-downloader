@@ -159,38 +159,3 @@ func TestToData(t *testing.T) {
 		t.Errorf("media[1] = %+v", d.Media[1])
 	}
 }
-
-func TestDownloadInstagramFastDL(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if err := r.ParseForm(); err != nil || r.PostForm.Get("q") != "https://www.instagram.com/p/Defd2kYAYK6/" || r.PostForm.Get("t") != "media" {
-			t.Errorf("unexpected form %v", r.PostForm)
-		}
-		_, _ = w.Write([]byte(`{"status":"ok","p":"instagram","v":"v1","data":"<ul><li><div class=\"download-items\"><div class=\"download-items__btn\"><a href=\"https://dl.snapcdn.app/saveinsta?token=a\" title=\"Download Image\">Download Image</a></div></div></li></ul>"}`))
-	}))
-	defer srv.Close()
-
-	orig := instagramSearchURL
-	instagramSearchURL = srv.URL
-	defer func() { instagramSearchURL = orig }()
-
-	resp := Download("https://www.instagram.com/p/Defd2kYAYK6/?img_index=2&exln=Znp3", &Options{Retry: 1})
-	if !resp.Success || len(resp.Data.Media) != 1 || resp.Data.Media[0].Type != MediaImage {
-		t.Fatalf("got %+v", resp)
-	}
-}
-
-func TestDownloadInstagramFastDLMess(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = w.Write([]byte(`{"status":"ok","p":"instagram","mess":"Error: Video is private."}`))
-	}))
-	defer srv.Close()
-
-	orig := instagramSearchURL
-	instagramSearchURL = srv.URL
-	defer func() { instagramSearchURL = orig }()
-
-	resp := Download("https://www.instagram.com/reel/C51YHfWJwHK/", &Options{Retry: 1})
-	if resp.Success || resp.Message != "Error: Video is private." {
-		t.Fatalf("got %+v", resp)
-	}
-}

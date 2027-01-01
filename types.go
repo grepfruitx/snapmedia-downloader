@@ -28,7 +28,11 @@ type Response struct {
 	Success bool   `json:"success"`
 	Message string `json:"message,omitempty"`
 	Private bool   `json:"private,omitempty"`
-	Data    *Data  `json:"data,omitempty"`
+	// Limited is set when the service refused because of its request quota.
+	Limited bool `json:"limited,omitempty"`
+	// NotFound is set when the service says the media does not exist.
+	NotFound bool  `json:"notFound,omitempty"`
+	Data     *Data `json:"data,omitempty"`
 }
 
 type Options struct {

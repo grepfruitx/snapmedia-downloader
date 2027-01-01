@@ -10,7 +10,7 @@ import (
 )
 
 // ajaxSearchResponse is the JSON envelope returned by the /api/ajaxSearch
-// endpoint shared by saveinsta.to (Instagram) and savef.app (Facebook).
+// endpoint of savef.app (Facebook).
 type ajaxSearchResponse struct {
 	Status string `json:"status"`
 	Mess   string `json:"mess"`
@@ -35,44 +35,6 @@ func ParseAjaxSearch(body string) (string, error) {
 		return "", errors.New("parser: blank data")
 	}
 	return r.Data, nil
-}
-
-// ParseFastDL parses saveinsta.to result HTML. Each div.download-items is one
-// post/carousel/story item; video items also carry a "Download Thumbnail"
-// button (div.dl-thumb) that must be skipped.
-func ParseFastDL(html string) (*Result, error) {
-	doc, err := goquery.NewDocumentFromReader(strings.NewReader(html))
-	if err != nil {
-		return nil, err
-	}
-	var media []Media
-	doc.Find("div.download-items").Each(func(_ int, item *goquery.Selection) {
-		a := item.Find("div.download-items__btn").Not(".dl-thumb").Find("a").First()
-		href, _ := a.Attr("href")
-		if href == "" {
-			return
-		}
-		title, _ := a.Attr("title")
-		if title == "" {
-			title = strings.TrimSpace(a.Text())
-		}
-		img := item.Find("div.download-items__thumb > img")
-		thumbnail, ok := img.Attr("data-src")
-		if !ok {
-			thumbnail, _ = img.Attr("src")
-		}
-		m := Media{URL: href, Type: "video"}
-		if strings.Contains(title, "Image") || strings.Contains(title, "Photo") {
-			m.Type = "image"
-		} else {
-			m.Thumbnail = thumbnail
-		}
-		media = append(media, m)
-	})
-	if len(media) == 0 {
-		return nil, errors.New("parser: blank data")
-	}
-	return &Result{Media: media}, nil
 }
 
 // ParseSaveF parses savef.app result HTML. Only the first table (MP4) is

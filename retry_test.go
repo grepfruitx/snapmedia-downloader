@@ -10,10 +10,10 @@ import (
 const (
 	privateBody = `{"status":"ok","mess":"Error: Video is private. Please use the tool <b>Instagram Private Downloader</b>."}`
 	errorBody   = `{"status":"ok","mess":"An error has occurred. Please try again!"}`
-	okBody      = `{"status":"ok","data":"<div class=\"download-items\"><div class=\"download-items__btn\"><a href=\"https://example.com/v.mp4\" title=\"Download Video\">x</a></div></div>"}`
+	okBody      = `{"status":"ok","data":"<table><tbody><tr><td class=\"video-quality\">720p</td><td><a href=\"https://example.com/v.mp4\">x</a></td></tr></tbody></table>"}`
 )
 
-func fakeFastDL(t *testing.T, bodies ...string) *int {
+func fakeSaveF(t *testing.T, bodies ...string) *int {
 	t.Helper()
 	hits := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -22,9 +22,9 @@ func fakeFastDL(t *testing.T, bodies ...string) *int {
 		_, _ = w.Write([]byte(body))
 	}))
 	t.Cleanup(srv.Close)
-	orig := instagramSearchURL
-	instagramSearchURL = srv.URL
-	t.Cleanup(func() { instagramSearchURL = orig })
+	orig := savefSearchURL
+	savefSearchURL = srv.URL
+	t.Cleanup(func() { savefSearchURL = orig })
 	return &hits
 }
 
@@ -44,8 +44,8 @@ func TestServiceErrorsAreRetried(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			hits := fakeFastDL(t, tc.bodies...)
-			resp := Download("https://www.instagram.com/reel/DhPQHcNhPbK/", &Options{Retry: 3, RetryDelay: time.Millisecond})
+			hits := fakeSaveF(t, tc.bodies...)
+			resp := Download("https://www.facebook.com/reel/2059598794729743", &Options{Retry: 3, RetryDelay: time.Millisecond})
 			if resp.Success != tc.success || resp.Private != tc.private || *hits != tc.hits {
 				t.Fatalf("got %+v, hits %d", resp, *hits)
 			}

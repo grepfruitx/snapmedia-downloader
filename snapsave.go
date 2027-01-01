@@ -15,12 +15,11 @@ import (
 const defaultUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36"
 
 var (
-	instagramSearchURL = "https://saveinsta.to/api/ajaxSearch"
-	savefSearchURL     = "https://savef.app/api/ajaxSearch"
-	tiktokAPIURL       = "https://tiktokdownloaderr.id/api/downloader.php"
-	tikwmAPIURL        = "https://www.tikwm.com/api/"
-	twitterHomeURL     = "https://twitterdownloader.snapsave.app/"
-	twitterActionURL   = "https://twitterdownloader.snapsave.app/action.php"
+	savefSearchURL   = "https://savef.app/api/ajaxSearch"
+	tiktokAPIURL     = "https://tiktokdownloaderr.id/api/downloader.php"
+	tikwmAPIURL      = "https://www.tikwm.com/api/"
+	twitterHomeURL   = "https://twitterdownloader.snapsave.app/"
+	twitterActionURL = "https://twitterdownloader.snapsave.app/action.php"
 )
 
 func resolveOptions(opts *Options) Options {
@@ -94,15 +93,17 @@ func DownloadWithContext(ctx context.Context, rawURL string, opts *Options) *Res
 		case urlmatch.Twitter.MatchString(rawURL):
 			return downloadTwitterWithContext(ctx, form, o)
 		case urlmatch.Instagram.MatchString(rawURL):
-			return downloadAjaxSearchWithContext(ctx, instagramSearchURL, form.Get("url"), parser.ParseFastDL, o)
+			return downloadInstagram(ctx, form.Get("url"), o)
 		default:
 			return downloadAjaxSearchWithContext(ctx, savefSearchURL, form.Get("url"), parser.ParseSaveF, o)
 		}
 	})
 	if err != nil {
 		var serviceErr *parser.ServiceError
-		private := errors.As(err, &serviceErr) && serviceErr.Private()
-		return &Response{Success: false, Message: err.Error(), Private: private}
+		if !errors.As(err, &serviceErr) {
+			return &Response{Message: err.Error()}
+		}
+		return &Response{Message: err.Error(), Private: serviceErr.Private(), Limited: serviceErr.Limited(), NotFound: serviceErr.NotFound()}
 	}
 	return &Response{Success: true, Data: data}
 }
@@ -111,7 +112,7 @@ func retryServiceErrors(ctx context.Context, o Options, fetch func() (*Data, err
 	for attempt := 1; ; attempt++ {
 		data, err := fetch()
 		var serviceErr *parser.ServiceError
-		if err == nil || attempt >= o.Retry || !errors.As(err, &serviceErr) {
+		if err == nil || attempt >= o.Retry || !errors.As(err, &serviceErr) || serviceErr.Limited() || serviceErr.NotFound() {
 			return data, err
 		}
 		select {
@@ -123,7 +124,7 @@ func retryServiceErrors(ctx context.Context, o Options, fetch func() (*Data, err
 }
 
 // downloadAjaxSearchWithContext queries an /api/ajaxSearch endpoint
-// (saveinsta.to for Instagram, savef.app for Facebook) and parses the HTML it
+// (savef.app for Facebook) and parses the HTML it
 // returns with parse.
 func downloadAjaxSearchWithContext(ctx context.Context, searchURL, mediaURL string, parse func(string) (*parser.Result, error), o Options) (*Data, error) {
 	u, err := url.Parse(searchURL)

@@ -13,3 +13,11 @@ func (e *ServiceError) Error() string {
 func (e *ServiceError) Private() bool {
 	return strings.Contains(strings.ToLower(e.Message), "is private")
 }
+
+func (e *ServiceError) Limited() bool {
+	return strings.Contains(strings.ToLower(e.Message), "too many requests")
+}
+
+func (e *ServiceError) NotFound() bool {
+	return strings.Contains(strings.ToLower(e.Message), "not found")
+}
