@@ -3,7 +3,9 @@ package snapsave
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 )
 
 const indownForm = `<form id="downloadForm"><input type="hidden" name="_token" value="t&amp;1"><input type="hidden" name="locale" value="en"><input name="link" value=""></form>`
@@ -16,6 +18,10 @@ func TestDownloadInstagramInDown(t *testing.T) {
 	var page, answer string
 	posts := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/gone" {
+			http.Error(w, "gone", http.StatusForbidden)
+			return
+		}
 		if r.Method == http.MethodGet {
 			page = r.URL.Path
 			http.SetCookie(w, &http.Cookie{Name: "session", Value: "s"})
@@ -31,7 +37,12 @@ func TestDownloadInstagramInDown(t *testing.T) {
 	defer srv.Close()
 	orig := indownBaseURL
 	indownBaseURL = srv.URL
-	defer func() { indownBaseURL = orig }()
+	origSnap := snapsaveActionURL
+	snapsaveActionURL = srv.URL + "/gone"
+	defer func() {
+		indownBaseURL, snapsaveActionURL = orig, origSnap
+		indownPause.until = time.Time{}
+	}()
 
 	const reel, story = "https://www.instagram.com/reel/abc/", "https://www.instagram.com/stories/some.user/"
 	for name, tc := range map[string]struct {
@@ -48,9 +59,11 @@ func TestDownloadInstagramInDown(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			posts, answer = 0, tc.answer
+			indownPause.until = time.Time{}
 			got := Download(tc.link, &Options{Retry: 2, RetryDelay: 1})
 			data := got.Data
 			got.Data = nil
+			got.Message, _, _ = strings.Cut(got.Message, " (snapsave")
 			if *got != tc.want || page != tc.page || posts != tc.posts {
 				t.Fatalf("got %+v, page %s, posts %d", got, page, posts)
 			}

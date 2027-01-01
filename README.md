@@ -86,7 +86,7 @@ snapmedia-downloader/
 
 | Platform | Backend |
 |---|---|
-| Instagram (posts, reels, carousels, stories) | `indown.io` (20 downloads per hour) |
+| Instagram (posts, reels, carousels, stories) | `indown.io` (20 downloads per hour), then `snapsave.app` (slow) |
 | Facebook | `savef.app` |
 | TikTok | `tiktokdownloaderr.id`, then `tikwm.com` (photo slideshows, fallback) |
 | Twitter (X) | `twitterdownloader.snapsave.app` |
@@ -99,7 +99,7 @@ snapmedia-downloader/
 
 These are third-party scraping services with no stability guarantees; endpoints may break or add anti-scraping measures whenever the target sites change. `snaptik.app` (the original TikTok backend) was dropped after it added a client-side bot-detection challenge (`POST /api/token` issues an encrypted puzzle that must be solved and echoed back as an `X-Verify` header) — this port does not attempt to work around active bot-detection, so TikTok now goes through `tiktokdownloaderr.id` instead, which has no such gate at the time of writing.
 
-`snapsave.app` stopped serving Instagram and Facebook and redirects those links elsewhere. `fastdl.to` and `saveinsta.to` served Instagram until they put a Cloudflare challenge on their API. For Facebook only the best directly downloadable MP4 quality is returned; qualities that require server-side rendering are skipped. `savef.app` rate-limits bursts with HTTP 429.
+`snapsave.app` answers in 10-25 seconds and reports missing stories and its own failures with the same "Unable to connect" message. `fastdl.to` and `saveinsta.to` served Instagram until they put a Cloudflare challenge on their API. For Facebook only the best directly downloadable MP4 quality is returned; qualities that require server-side rendering are skipped. `savef.app` rate-limits bursts with HTTP 429.
 
 ## Development
 

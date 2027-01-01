@@ -16,10 +16,10 @@ const maxInDownPage = 8 << 20
 
 var indownBaseURL = "https://indown.io"
 
-// downloadInstagram submits the indown.io form: the page hands out a session
+// downloadInDown submits the indown.io form: the page hands out a session
 // cookie and a CSRF token that the form post must carry. The site allows 20
 // downloads per hour and answers with a "Too many requests" notice after that.
-func downloadInstagram(ctx context.Context, mediaURL string, o Options) (*Data, error) {
+func downloadInDown(ctx context.Context, mediaURL string, o Options) (*Data, error) {
 	jar, err := cookiejar.New(nil)
 	if err != nil {
 		return nil, err
