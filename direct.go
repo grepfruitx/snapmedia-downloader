@@ -23,6 +23,7 @@ const (
 
 var (
 	errDirectUnsupported = errors.New("direct: link is not a supported post")
+	errPageMissing       = errors.New("direct: page does not exist")
 
 	instagramCodeRe = regexp.MustCompile(`^/(?:[^/]+/)?(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)`)
 	instagramPathRe = regexp.MustCompile(`^/share/(?:(?:p|reel)/)?[A-Za-z0-9_-]+/?$`)
@@ -124,21 +125,15 @@ func onDomain(u *url.URL, domains ...string) bool {
 // directPage loads a page the way a browser navigation does and follows
 // redirects only within the given domains.
 func directPage(ctx context.Context, target string, o Options, domains ...string) (string, *url.URL, error) {
-	client := &http.Client{
-		Transport: directTransport,
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			if len(via) >= maxDirectRedirects || !onDomain(req.URL, domains...) {
-				return fmt.Errorf("redirect to %s refused", req.URL.Hostname())
-			}
-			return nil
-		},
+	client, err := directClient(o)
+	if err != nil {
+		return "", nil, err
 	}
-	if o.Proxy != "" {
-		proxy, err := url.Parse(o.Proxy)
-		if err != nil {
-			return "", nil, err
+	client.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if len(via) >= maxDirectRedirects || !onDomain(req.URL, domains...) {
+			return fmt.Errorf("redirect to %s refused", req.URL.Hostname())
 		}
-		client.Transport = &http.Transport{Proxy: http.ProxyURL(proxy)}
+		return nil
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {
@@ -158,6 +153,9 @@ func directPage(ctx context.Context, target string, o Options, domains ...string
 		return "", nil, fmt.Errorf("direct: %w", err)
 	}
 	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode == http.StatusNotFound {
+		return "", nil, errPageMissing
+	}
 	if resp.StatusCode != http.StatusOK {
 		return "", nil, fmt.Errorf("direct: unexpected status %d from %s", resp.StatusCode, resp.Request.URL.Hostname())
 	}
@@ -166,4 +164,15 @@ func directPage(ctx context.Context, target string, o Options, domains ...string
 		return "", nil, fmt.Errorf("direct: %w", err)
 	}
 	return string(body), resp.Request.URL, nil
+}
+
+func directClient(o Options) (*http.Client, error) {
+	if o.Proxy == "" {
+		return &http.Client{Transport: directTransport}, nil
+	}
+	proxy, err := url.Parse(o.Proxy)
+	if err != nil {
+		return nil, err
+	}
+	return &http.Client{Transport: &http.Transport{Proxy: http.ProxyURL(proxy)}}, nil
 }

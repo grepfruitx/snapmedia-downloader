@@ -91,7 +91,9 @@ snapmedia-downloader/
 | TikTok | `tiktokdownloaderr.id`, then `tikwm.com` (photo slideshows, fallback) |
 | Twitter (X) | `twitterdownloader.snapsave.app` |
 
-`DownloadDirect` uses none of these services. It reads Instagram posts and reels, Threads posts and Facebook videos from the JSON inside the platform's own page (the approach of [media-scraper](https://github.com/ahmedrangel/media-scraper), MIT). Stories and posts that need a login still go through `Download`.
+`DownloadDirect` uses none of these services. It reads Instagram posts and reels, Threads posts and Facebook videos from the JSON inside the platform's own page (the approach of [media-scraper](https://github.com/ahmedrangel/media-scraper), MIT). Posts that need a login still go through `Download`.
+
+`DownloadInstagramStories` reads public stories and highlights, photos and videos, with the `sessionid` cookie of an Instagram account you provide. Instagram may restrict accounts used this way, so use a separate one. Private profiles are refused.
 
 ## Known limitations
 

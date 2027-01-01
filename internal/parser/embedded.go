@@ -13,6 +13,8 @@ import (
 var (
 	jsonScriptRe = regexp.MustCompile(`(?s)<script[^>]*type="application/json"[^>]*>(.*?)</script>`)
 
+	numericRe = regexp.MustCompile(`^\d+$`)
+
 	errNoEmbeddedMedia = errors.New("page carries no media for this post")
 )
 
@@ -176,4 +178,53 @@ func remarshal(from map[string]any, to any) error {
 		return err
 	}
 	return json.Unmarshal(data, to)
+}
+
+// Reel is one story tray or highlight from Instagram's reels_media answer.
+type Reel struct {
+	User struct {
+		Private bool `json:"is_private"`
+	} `json:"user"`
+	Items []struct {
+		metaItem
+		ID string `json:"id"`
+	} `json:"items"`
+}
+
+// Result returns all items, or only the one with the given id.
+func (r Reel) Result(itemID string) (*Result, error) {
+	result := &Result{}
+	for _, item := range r.Items {
+		if id, _, _ := strings.Cut(item.ID, "_"); itemID != "" && id != itemID {
+			continue
+		}
+		m, err := item.media()
+		if err != nil {
+			return nil, err
+		}
+		result.Media = append(result.Media, m)
+	}
+	return result, nil
+}
+
+// ParseInstagramUser finds the numeric id of the user on their story page.
+func ParseInstagramUser(page, username string) (id string, private bool) {
+	user := findEmbedded(page, `"username"`, func(o map[string]any) bool {
+		name, _ := o["username"].(string)
+		return strings.EqualFold(name, username) && userID(o) != ""
+	})
+	if user == nil {
+		return "", false
+	}
+	private, _ = user["is_private"].(bool)
+	return userID(user), private
+}
+
+func userID(user map[string]any) string {
+	for _, key := range []string{"pk", "id"} {
+		if id, _ := user[key].(string); numericRe.MatchString(id) {
+			return id
+		}
+	}
+	return ""
 }
