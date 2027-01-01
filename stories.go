@@ -34,7 +34,8 @@ var (
 
 // DownloadInstagramStories reads public stories and highlights with the
 // sessionid cookie of a signed-in Instagram account; Instagram does not show
-// them to signed-out visitors. One link costs one signed-in request. Private profiles are refused even when the
+// them to signed-out visitors. One link costs one signed-in request, or two when
+// Instagram hides the profile from signed-out visitors. Private profiles are refused even when the
 // account follows them. The returned error is non-nil only for
 // ErrInstagramSession, so that callers can stop using the session.
 func DownloadInstagramStories(ctx context.Context, rawURL, sessionID string, opts *Options) (*Response, error) {
@@ -79,12 +80,20 @@ func fetchStories(ctx context.Context, rawURL, sessionID string, o Options) (*pa
 	}
 
 	if reel == "" {
-		page, _, err := directPage(ctx, instagramSiteURL+"/stories/"+username+"/", o, "instagram.com")
+		storyPage := instagramSiteURL + "/stories/" + username + "/"
+		page, final, err := directPage(ctx, storyPage, o, "instagram.com")
 		if errors.Is(err, errPageMissing) {
 			return nil, errStoryNotFound
 		}
 		if err != nil {
 			return nil, err
+		}
+		if strings.HasPrefix(final.Path, "/accounts/login") {
+			signedIn, err := instagramGet(ctx, storyPage, sessionID, o)
+			if err != nil {
+				return nil, err
+			}
+			page = string(signedIn)
 		}
 		id, private := parser.ParseInstagramUser(page, username)
 		if private {

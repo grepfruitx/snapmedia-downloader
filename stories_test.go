@@ -84,6 +84,15 @@ func TestDownloadInstagramStories(t *testing.T) {
 		}
 	}
 
+	instagramSiteURL = site
+	directTransport = pages{
+		"www.instagram.com/stories/hidden/":        "-> /accounts/login/?next=x",
+		"www.instagram.com/accounts/login/?next=x": "",
+	}
+	if _, err := DownloadInstagramStories(t.Context(), site+"/stories/hidden/", "s", nil); !errors.Is(err, ErrInstagramSession) {
+		t.Errorf("hidden profile was not asked with the session: %v", err)
+	}
+
 	directTransport = pages{"www.instagram.com/share/abc": "-> /stories/quiet/1/", "www.instagram.com/stories/quiet/1/": ""}
 	_, final, err := directPage(t.Context(), site+"/share/abc", Options{}, "instagram.com")
 	if err != nil {
